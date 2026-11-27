@@ -32,24 +32,21 @@ target_include_directories(gralloc_access PUBLIC ${CMAKE_SOURCE_DIR}/include)
 target_link_libraries(gralloc_access PUBLIC libnativewindow)
 
 # ---------- Binario provider AIDL (Android 13-16) ----------
-file(GLOB_RECURSE AIDL_SOURCES "${CMAKE_SOURCE_DIR}/aidl_gen/src/*.cpp")
+# DESABILITADO: precisa de headers do Android SDK que não temos
+# Para Android 11, usamos o HIDL (ver hal_wrapper_hidl.cpp)
+# file(GLOB_RECURSE AIDL_SOURCES "${CMAKE_SOURCE_DIR}/aidl_gen/src/*.cpp")
+# add_executable(vcam_provider_aidl ...)
 
-add_executable(vcam_provider_aidl
-    hal_wrapper_aidl.cpp
-    ${AIDL_SOURCES}
+# ---------- Biblioteca compartilhada HIDL (Android 10-12) ----------
+add_library(vcam_hidl SHARED
+    hal_wrapper_hidl.cpp
 )
-target_link_libraries(vcam_provider_aidl
+target_link_libraries(vcam_hidl
     vcam_core
-    gralloc_access
-    libbinder_ndk
-    libnativewindow      # AHardwareBuffer_lock para gralloc
-    libcamera_metadata    # NDK camera metadata (fillStaticMetadata)
     log
-    c++_static
-    c++abi_static
 )
-target_include_directories(vcam_provider_aidl PRIVATE
+target_include_directories(vcam_hidl PRIVATE
     ${CMAKE_SOURCE_DIR}/include
-    ${CMAKE_SOURCE_DIR}/aidl_gen/include
+    ${FFMPEG_ROOT}/include
 )
-target_compile_options(vcam_provider_aidl PRIVATE -O2 -Wall -Wno-error)
+target_compile_options(vcam_hidl PRIVATE -O2 -Wall -Wno-error)

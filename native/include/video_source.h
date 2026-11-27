@@ -3,6 +3,10 @@
 #include <cstdint>
 #include <chrono>
 
+extern "C" {
+#include <libavutil/frame.h>
+}
+
 namespace vcam {
 
 struct VideoFrame {
