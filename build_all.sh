@@ -114,14 +114,15 @@ build_engine() {
     local ENGDIR="$ROOT/module/engine/$ABI"
     mkdir -p "$ENGDIR"
 
-    if ninja -C "$BUILDDIR" vcam_provider_aidl; then
-        cp -f "$BUILDDIR/vcam_provider_aidl"        "$ENGDIR/vcam_provider_aidl"
-        cp -f "$BUILDDIR/"lib*.so                    "$ENGDIR/" 2>/dev/null || true
-        # libstdc++ emulada táctica: libc++_shared del propio build
+    # Compilar apenas o core e HIDL (sem AIDL que precisa de headers AOSP)
+    if ninja -C "$BUILDDIR" vcam_hidl vcam_core 2>/dev/null || ninja -C "$BUILDDIR" all; then
+        cp -f "$BUILDDIR/"*.so                        "$ENGDIR/" 2>/dev/null || true
+        cp -f "$BUILDDIR/"*.a                         "$ENGDIR/" 2>/dev/null || true
+        # libc++_shared do build
         find "$BUILDDIR" -name "libc++_shared.so" -exec cp -f {} "$ENGDIR/" \;
         ok "motor $ABI → module/engine/$ABI/"
     else
-        err "ERROR: Falló compilación nativa. Faltan cabeceras AOSP."
+        err "ERROR: Falló compilación nativa."
     fi
 }
 
@@ -150,7 +151,7 @@ build_aidl() {
 }
 
 if [ "$ONLY_APK" = false ]; then
-    build_aidl
+    # build_aidl  # Desabilitado: requer headers AOSP completos
     for ABI in "${ABIS[@]}"; do build_engine "$ABI"; done
 fi
 
@@ -170,7 +171,7 @@ cp    "$ROOT/module/sepolicy.rule"        "$MODSTAGE/"
 
 # fixes de permisos
 find "$MODSTAGE" -exec chmod 644 {} \; 2>/dev/null
-find "$MODSTAGE/engine" -type f -name "vcam_provider_aidl" -exec chmod 755 {} \;
+find "$MODSTAGE/engine" -type f \( -name "*.so" -o -name "vcam_*" \) -exec chmod 755 {} \;
 chmod 755 "$MODSTAGE/customize.sh" "$MODSTAGE/service.sh"
 
 sed -i "s/^version=.*/version=v$VERSION/" "$MODSTAGE/module.prop"
