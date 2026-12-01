@@ -1,3 +1,18 @@
+// Los headers HIDL son de AOSP y no están en el NDK. Este wrapper no usa
+// ninguna API HIDL (solo exporta el hook por constructor), así que sobran.
+// #include <hidl/HidlTransportSupport.h>
+// #include <hidl/HidlLazyUtils.h>
+// #include <android/hardware/camera/provider/2.7/ICameraProvider.h>
+
+#include <thread>
+#include <mutex>
+#include <string>
+#include <unistd.h>
+#include "vcam_config.h"
+#include "frame_processor.h"
+#include "video_source.h"
+
+// using namespace android::hardware::camera::provider::V2_7;
 
 static vcam::VideoSource      g_source;
 static vcam::FrameProcessor   g_processor;
