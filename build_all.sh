@@ -70,7 +70,7 @@ build_ffmpeg() {
         --prefix="$PREFIX" \
         --enable-shared --disable-static --disable-programs --disable-doc \
         --disable-avdevice --disable-avfilter --disable-postproc \
-        --disable-network --disable-iconv --disable-sdl2 --disable-zlib \
+        --disable-iconv --disable-sdl2 --disable-zlib \
         --disable-everything \
         --enable-avcodec --enable-avformat --enable-swscale \
         --enable-swresample --enable-avutil \
@@ -115,7 +115,7 @@ build_engine() {
     mkdir -p "$ENGDIR"
 
     # Compilar apenas o core e HIDL (sem AIDL que precisa de headers AOSP)
-    if ninja -C "$BUILDDIR" vcam_hidl vcam_core 2>/dev/null || ninja -C "$BUILDDIR" all; then
+    if ninja -C "$BUILDDIR" vcam_hidl vcam_core || ninja -C "$BUILDDIR" all; then
         cp -f "$BUILDDIR/"*.so                        "$ENGDIR/" 2>/dev/null || true
         cp -f "$BUILDDIR/"*.a                         "$ENGDIR/" 2>/dev/null || true
         # libc++_shared do build
