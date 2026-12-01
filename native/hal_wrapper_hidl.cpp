@@ -1,11 +1,3 @@
-#include <hidl/HidlTransportSupport.h>
-#include <hidl/HidlLazyUtils.h>
-#include <android/hardware/camera/provider/2.7/ICameraProvider.h>
-#include "vcam_config.h"
-#include "frame_processor.h"
-#include "video_source.h"
-
-using namespace android::hardware::camera::provider::V2_7;
 
 static vcam::VideoSource      g_source;
 static vcam::FrameProcessor   g_processor;
